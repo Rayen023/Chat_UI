@@ -1,0 +1,237 @@
+import { Menu, X } from "lucide-react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+
+interface AppShellProps {
+  brandTitle: string;
+  logoSrc?: string;
+  openMenuLabel: string;
+  closeMenuLabel: string;
+  storageKey?: string;
+  sidebarContent: (closeMobile: () => void) => ReactNode;
+  sidebarFooter?: ReactNode;
+  headerLeft?: ReactNode;
+  headerRight?: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+}
+
+const DEFAULT_WIDTH = 304;
+const MIN_WIDTH = 240;
+const MAX_WIDTH = 480;
+
+function clampWidth(value: number): number {
+  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value));
+}
+
+export function AppShell({
+  brandTitle,
+  logoSrc,
+  openMenuLabel,
+  closeMenuLabel,
+  storageKey = "chatui.sidebarWidth",
+  sidebarContent,
+  sidebarFooter,
+  headerLeft,
+  headerRight,
+  footer,
+  children,
+}: AppShellProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [width, setWidth] = useState<number>(DEFAULT_WIDTH);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{ x: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed)) {
+          setWidth(clampWidth(parsed));
+        }
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!dragStartRef.current) return;
+      const delta = event.clientX - dragStartRef.current.x;
+      setWidth(clampWidth(dragStartRef.current.startWidth + delta));
+    };
+
+    const handlePointerUp = () => {
+      setIsDragging(false);
+      dragStartRef.current = null;
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+    };
+
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [isDragging]);
+
+  useEffect(() => {
+    if (isDragging) return;
+    try {
+      window.localStorage.setItem(storageKey, String(width));
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [width, isDragging, storageKey]);
+
+  const handleResizeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setWidth((prev) => clampWidth(prev - 16));
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setWidth((prev) => clampWidth(prev + 16));
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setWidth(DEFAULT_WIDTH);
+    }
+  };
+
+  const renderSidebarBody = (closeMobile: () => void) => (
+    <div className="flex h-full flex-col justify-between gap-5 overflow-x-hidden overflow-y-auto p-4">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {logoSrc && (
+              <img
+                src={logoSrc}
+                alt=""
+                className="h-8 w-8 shrink-0 object-contain"
+              />
+            )}
+            <span className="truncate text-base font-bold tracking-tight text-[var(--text-primary)]">
+              {brandTitle}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={closeMobile}
+            aria-label={closeMenuLabel}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {sidebarContent(closeMobile)}
+      </div>
+
+      {sidebarFooter && (
+        <div className="text-[0.72rem] leading-relaxed text-[var(--text-muted)]">
+          {sidebarFooter}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg-page)]">
+      <aside
+        style={{ width }}
+        className="relative hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-subtle)] lg:block"
+      >
+        {renderSidebarBody(() => {})}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Sidebar width"
+          aria-valuenow={width}
+          aria-valuemin={MIN_WIDTH}
+          aria-valuemax={MAX_WIDTH}
+          tabIndex={0}
+          onKeyDown={handleResizeKeyDown}
+          onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            dragStartRef.current = { x: event.clientX, startWidth: width };
+            setIsDragging(true);
+          }}
+          style={{ cursor: "col-resize" }}
+          className={`group absolute top-0 right-0 z-20 flex h-full w-2 translate-x-1/2 items-center justify-center focus-visible:outline-none ${
+            isDragging ? "bg-[var(--accent-soft)]" : ""
+          }`}
+        >
+          <span
+            className={`h-10 w-1 rounded-full transition-[background-color,height] duration-150 ease-out ${
+              isDragging
+                ? "h-16 bg-[var(--accent)]"
+                : "bg-transparent group-hover:bg-[var(--accent-border)] group-focus-visible:bg-[var(--accent)]"
+            }`}
+          />
+        </div>
+      </aside>
+
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="fixed inset-0 bg-[#1f1b18]/35 backdrop-blur-[1px]"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-80 max-w-[85vw] border-r border-[var(--border-subtle)] bg-[var(--bg-subtle)] shadow-[var(--shadow-md)]">
+            {renderSidebarBody(() => setMobileOpen(false))}
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2.5 backdrop-blur-xs sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label={openMenuLabel}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            {logoSrc && (
+              <img
+                src={logoSrc}
+                alt=""
+                className="h-6 w-6 shrink-0 object-contain lg:hidden"
+              />
+            )}
+            <span className="truncate text-sm font-semibold text-[var(--text-primary)] lg:hidden">
+              {brandTitle}
+            </span>
+            {headerLeft}
+          </div>
+
+          {headerRight && <div className="flex items-center gap-2">{headerRight}</div>}
+        </header>
+
+        {children}
+
+        {footer && (
+          <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-3 sm:px-6">
+            {footer}
+          </footer>
+        )}
+      </div>
+    </div>
+  );
+}
