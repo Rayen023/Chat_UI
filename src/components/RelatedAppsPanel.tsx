@@ -49,7 +49,7 @@ export function RelatedAppsPanel(props: RelatedAppsPanelProps) {
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 transition-[border-color,background-color] duration-150 ease-out hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]"
+          className="group flex items-center justify-between gap-2.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 transition-[border-color,background-color] duration-150 ease-out hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]"
         >
           <div className="flex min-w-0 items-center gap-2.5">
             {item.iconSrc ? (

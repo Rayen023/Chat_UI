@@ -72,7 +72,7 @@ export function WelcomeView({
                   key={starter.label}
                   type="button"
                   onClick={() => onSelectStarter(starter.question)}
-                  className="group flex items-center justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-left text-sm font-medium text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-[border-color,background-color,transform] duration-150 ease-out hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] active:scale-[0.98]"
+                  className="group flex items-center justify-between gap-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-left text-sm font-medium text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-[border-color,background-color,transform] duration-150 ease-out hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] active:scale-[0.98]"
                 >
                   <span>{starter.label}</span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />

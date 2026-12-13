@@ -48,7 +48,7 @@ export function ModalDialog({
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[92vh] w-full ${maxWidthClassName} flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)]`}
+        className={`flex max-h-[92vh] w-full ${maxWidthClassName} flex-col overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
@@ -71,7 +71,7 @@ export function ModalDialog({
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
             </button>

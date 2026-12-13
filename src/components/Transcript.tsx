@@ -72,7 +72,7 @@ function getPhaseLabel(phase: ChatPhase | "idle", labels: TranscriptLabels): str
 }
 
 const ACTION_BTN_CLASS =
-  "inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-[0.96]";
+  "inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-[0.96]";
 
 interface MessageRowProps {
   message: ChatMessage;
@@ -121,7 +121,7 @@ const MessageRow = memo(function MessageRow({
   if (message.role === "user") {
     return (
       <div className="chat-fade-in flex justify-end gap-3">
-        <div className="max-w-[min(82%,60ch)] rounded-2xl rounded-br-sm bg-[var(--bg-user)] px-4 py-3 text-[0.95rem] leading-relaxed text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
+        <div className="max-w-[min(82%,60ch)] rounded-md bg-[var(--bg-user)] px-4 py-3 text-[0.95rem] leading-relaxed text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
           <p className="whitespace-pre-wrap text-pretty">{message.content}</p>
         </div>
         {userAvatarSrc ? (
@@ -133,7 +133,7 @@ const MessageRow = memo(function MessageRow({
             height={32}
           />
         ) : (
-          <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+          <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
             <User className="h-4 w-4" />
           </div>
         )}
@@ -154,7 +154,7 @@ const MessageRow = memo(function MessageRow({
       ) : (
         <div
           aria-label={assistantName}
-          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
         >
           <Bot className="h-4 w-4" />
         </div>
@@ -162,14 +162,14 @@ const MessageRow = memo(function MessageRow({
 
       <div className="min-w-0 flex-1 space-y-2.5">
         {message.pending && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)]">
+          <div className="inline-flex items-center gap-2 rounded border border-[var(--accent-border)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)]">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
             <span>{getPhaseLabel(phase, labels)}</span>
           </div>
         )}
 
         {(message.content.trim().length > 0 || extras) && (
-          <div className="rounded-2xl rounded-tl-sm bg-[var(--bg-surface)] px-5 py-4 shadow-[var(--shadow-sm)] ring-1 ring-[var(--border-subtle)]/70">
+          <div className="rounded-md bg-[var(--bg-surface)] px-5 py-4 shadow-[var(--shadow-sm)] ring-1 ring-[var(--border-subtle)]/70">
             {message.content.trim().length > 0 && (
               <div className="max-w-[68ch]">
                 <MarkdownContent content={message.content} />
@@ -187,7 +187,7 @@ const MessageRow = memo(function MessageRow({
         {message.error && (
           <div
             role="alert"
-            className="flex max-w-[68ch] items-start gap-2.5 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-sm text-[var(--warning-text)]"
+            className="flex max-w-[68ch] items-start gap-2.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-sm text-[var(--warning-text)]"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{getErrorText(message.errorCode, labels)}</span>
@@ -333,7 +333,7 @@ export function Transcript({
         <button
           type="button"
           onClick={scrollToLatest}
-          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-md)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--bg-subtle)] active:scale-[0.96]"
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-md)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--bg-subtle)] active:scale-[0.96]"
         >
           <ArrowDown className="h-3.5 w-3.5 text-[var(--accent)]" />
           <span>{labels.jumpToLatest}</span>

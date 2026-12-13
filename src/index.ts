@@ -6,6 +6,7 @@ export * from "./useChat";
 export { AppShell } from "./components/AppShell";
 export { CollapsibleCard } from "./components/CollapsibleCard";
 export { Composer } from "./components/Composer";
+export { ComposerNoticeBar } from "./components/ComposerNoticeBar";
 export {
   ConfirmButton,
   NEW_CHAT_COPY,

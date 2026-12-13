@@ -54,7 +54,7 @@ export function Composer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-end gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] duration-150 ease-out focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_rgba(29,111,214,0.12)]"
+      className="flex items-end gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] duration-150 ease-out focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_rgba(29,111,214,0.12)]"
     >
       <textarea
         ref={textareaRef}
@@ -72,7 +72,7 @@ export function Composer({
           onClick={onStop}
           aria-label={stopLabel}
           title={stopLabel}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--text-primary)] text-white transition-[background-color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.96]"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[var(--text-primary)] text-white transition-[background-color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.96]"
         >
           <Square className="h-4 w-4 fill-current" />
         </button>
@@ -82,7 +82,7 @@ export function Composer({
           disabled={!value.trim()}
           aria-label={sendLabel}
           title={sendLabel}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white shadow-[var(--shadow-xs)] transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-[var(--accent-hover)] active:scale-[0.96] disabled:opacity-40"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[var(--accent)] text-white shadow-[var(--shadow-xs)] transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-[var(--accent-hover)] active:scale-[0.96] disabled:opacity-40"
         >
           <ArrowUp className="h-4 w-4" />
         </button>

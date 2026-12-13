@@ -20,6 +20,9 @@ export interface CommonUiCopy {
   networkError: string;
   starterPrompt: string;
   relatedApps: string;
+  aiDisclaimer: string;
+  privacy: string;
+  privacyDetails: string;
 }
 
 export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
@@ -44,6 +47,11 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
       "La connexion au serveur a été interrompue. Réessayez dans un instant.",
     starterPrompt: "Choisissez un exemple à modifier avant l’envoi.",
     relatedApps: "Autres outils acadiens",
+    aiDisclaimer:
+      "Les réponses générées par l’IA peuvent comporter des erreurs. Pensez à vérifier les informations importantes.",
+    privacy: "Confidentialité",
+    privacyDetails:
+      "Les conversations peuvent être enregistrées afin d’améliorer le service. Évitez de partager des renseignements personnels ou confidentiels.",
   },
   en: {
     openMenu: "Open menu",
@@ -64,6 +72,11 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
     networkError: "Connection to the server was interrupted. Try again.",
     starterPrompt: "Choose an example to edit before sending.",
     relatedApps: "Other Acadian chat apps",
+    aiDisclaimer:
+      "AI-generated answers may contain errors. Please double-check important information.",
+    privacy: "Privacy",
+    privacyDetails:
+      "Conversations may be recorded to help improve the service. Please avoid sharing personal or confidential information.",
   },
 };
 

@@ -127,7 +127,7 @@ export function AppShell({
             type="button"
             onClick={closeMobile}
             aria-label={closeMenuLabel}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -198,13 +198,13 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2.5 backdrop-blur-xs sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2.5 backdrop-blur-xs sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label={openMenuLabel}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-[var(--text-secondary)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -212,16 +212,25 @@ export function AppShell({
               <img
                 src={logoSrc}
                 alt=""
-                className="h-6 w-6 shrink-0 object-contain lg:hidden"
+                className="h-6 w-6 shrink-0 object-contain"
               />
             )}
-            <span className="truncate text-sm font-semibold text-[var(--text-primary)] lg:hidden">
+            <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {brandTitle}
             </span>
-            {headerLeft}
           </div>
 
-          {headerRight && <div className="flex items-center gap-2">{headerRight}</div>}
+          {headerLeft && (
+            <div className="order-3 w-full md:order-none md:w-auto lg:order-1">
+              {headerLeft}
+            </div>
+          )}
+
+          {headerRight && (
+            <div className="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-2">
+              {headerRight}
+            </div>
+          )}
         </header>
 
         {children}

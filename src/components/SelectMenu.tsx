@@ -203,7 +203,7 @@ export function SelectMenu<T extends string | number | null>({
           setOpen((prev) => !prev);
         }}
         onKeyDown={handleKeyDown}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-[border-color,background-color,transform] duration-150 ease-out hover:border-[var(--accent-border)] active:scale-[0.99]"
+        className="flex w-full items-center justify-between gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-[border-color,background-color,transform] duration-150 ease-out hover:border-[var(--accent-border)] active:scale-[0.99]"
       >
         <span className="tabular-nums truncate">{selectedOption?.label}</span>
         <ChevronDown
@@ -228,7 +228,7 @@ export function SelectMenu<T extends string | number | null>({
               bottom: coords.bottom,
               zIndex: 60,
             }}
-            className="overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)]"
+            className="overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)]"
           >
             {searchable && (
               <div className="border-b border-[var(--border-subtle)] p-2">
@@ -244,7 +244,7 @@ export function SelectMenu<T extends string | number | null>({
                     }}
                     placeholder={searchPlaceholder}
                     aria-label={searchPlaceholder}
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 pr-2.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 pr-2.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -272,7 +272,7 @@ export function SelectMenu<T extends string | number | null>({
                       aria-selected={isSelected}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => selectOption(option)}
-                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-[background-color,color] duration-100 ease-out ${
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded px-2.5 py-1.5 text-sm transition-[background-color,color] duration-100 ease-out ${
                         isSelected
                           ? "bg-[var(--accent-soft)] font-medium text-[var(--accent)]"
                           : isActive
