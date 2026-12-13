@@ -6,6 +6,7 @@ interface CollapsibleCardProps {
   icon: ReactNode;
   badge?: ReactNode;
   defaultOpen?: boolean;
+  keepMounted?: boolean;
   bodyClassName?: string;
   children: ReactNode;
 }
@@ -15,6 +16,7 @@ export function CollapsibleCard({
   icon,
   badge,
   defaultOpen = false,
+  keepMounted = false,
   bodyClassName = "border-t border-[var(--border-subtle)] p-3",
   children,
 }: CollapsibleCardProps) {
@@ -42,7 +44,20 @@ export function CollapsibleCard({
         </span>
       </button>
 
-      {open && <div className={bodyClassName}>{children}</div>}
+      {keepMounted ? (
+        <div
+          inert={!open}
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className={bodyClassName}>{children}</div>
+          </div>
+        </div>
+      ) : (
+        open && <div className={bodyClassName}>{children}</div>
+      )}
     </div>
   );
 }

@@ -215,7 +215,7 @@ export function AppShell({
           ref={showDialog}
           onCancel={() => setMobileOpen(false)}
           aria-label={brandTitle}
-          className="chat-dialog fixed inset-0 flex bg-transparent lg:hidden"
+          className="chat-dialog chat-mobile-sidebar fixed inset-0 flex bg-transparent lg:hidden"
           role="dialog"
           aria-modal="true"
         >

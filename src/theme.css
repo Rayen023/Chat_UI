@@ -112,6 +112,19 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .chat-mobile-sidebar[open] > aside {
+    animation: chat-sidebar-enter 180ms ease-out;
+  }
+
+  @keyframes chat-sidebar-enter {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chat-action > svg {
     transform: none !important;

@@ -41,6 +41,7 @@ export function RelatedAppsPanel(props: RelatedAppsPanelProps) {
       title={title}
       icon={<Link2 className="h-4 w-4" />}
       defaultOpen={props.defaultOpen}
+      keepMounted
       bodyClassName="space-y-2 border-t border-[var(--border-subtle)] p-2.5"
     >
       {items.map((item) => (
