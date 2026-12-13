@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
 import type { ChatErrorCode, ChatMessage, ChatPhase } from "./events";
 import { readSseStream } from "./stream";
 
@@ -15,7 +15,10 @@ export interface UseChatOptions {
 }
 
 function createId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -28,6 +31,13 @@ export function useChat(options: UseChatOptions = {}) {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [phase, setPhase] = useState<ChatPhase | "idle">("idle");
   const [isStreaming, setIsStreaming] = useState(false);
+
+  useEffect(() => {
+    if (!draft.trim()) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [draft]);
 
   const abortRef = useRef<AbortController | null>(null);
   const activeTurnRef = useRef<string | null>(null);
@@ -49,6 +59,7 @@ export function useChat(options: UseChatOptions = {}) {
       baseMessages: ChatMessage[],
       assistantId: string,
       activeConversationId: string | null,
+      previousAnswer?: ChatMessage,
     ) => {
       const turnId = createId();
       activeTurnRef.current = turnId;
@@ -59,7 +70,9 @@ export function useChat(options: UseChatOptions = {}) {
       setPhase("thinking");
 
       const history = baseMessages
-        .filter((msg) => !msg.error && !msg.pending && msg.content.trim().length > 0)
+        .filter(
+          (msg) => !msg.error && !msg.pending && msg.content.trim().length > 0,
+        )
         .map((msg) => ({ role: msg.role, content: msg.content }));
 
       const basePayload: SendTurnPayload = {
@@ -72,6 +85,7 @@ export function useChat(options: UseChatOptions = {}) {
         ? options.buildRequestBody(basePayload)
         : basePayload;
 
+      let succeeded = false;
       let finishedCleanly = false;
       let accumulated = "";
 
@@ -87,7 +101,10 @@ export function useChat(options: UseChatOptions = {}) {
           throw new Error(`HTTP ${response.status}`);
         }
 
-        for await (const event of readSseStream(response.body, controller.signal)) {
+        for await (const event of readSseStream(
+          response.body,
+          controller.signal,
+        )) {
           if (activeTurnRef.current !== turnId) {
             return;
           }
@@ -125,6 +142,7 @@ export function useChat(options: UseChatOptions = {}) {
               confirmation: event.confirmation,
             }));
           } else if (event.type === "message.end") {
+            succeeded = true;
             finishedCleanly = true;
             setConversationId(event.conversation_id);
             updateAssistant(assistantId, (msg) => ({
@@ -173,6 +191,13 @@ export function useChat(options: UseChatOptions = {}) {
         }));
       } finally {
         if (activeTurnRef.current === turnId) {
+          if (!succeeded && previousAnswer) {
+            setConversationId(activeConversationId);
+            updateAssistant(assistantId, (failed) => ({
+              ...previousAnswer,
+              retryError: failed.errorCode ?? "response_failed",
+            }));
+          }
           activeTurnRef.current = null;
           abortRef.current = null;
           setIsStreaming(false);
@@ -231,7 +256,13 @@ export function useChat(options: UseChatOptions = {}) {
     };
 
     setMessages([...historyBase, prev, pendingAssistant]);
-    await runTurn(prev.content, historyBase, assistantId, conversationId);
+    await runTurn(
+      prev.content,
+      historyBase,
+      assistantId,
+      conversationId,
+      last.error ? undefined : last,
+    );
   }, [conversationId, runTurn]);
 
   const dropLastFailedPair = useCallback((): string | null => {
@@ -250,7 +281,9 @@ export function useChat(options: UseChatOptions = {}) {
   const reviseLastFailed = useCallback((): string | null => {
     const failed = dropLastFailedPair();
     if (failed) {
-      setDraft(failed);
+      setDraft((current) =>
+        current.trim() ? current + "\n" + failed : failed,
+      );
     }
     return failed;
   }, [dropLastFailedPair]);

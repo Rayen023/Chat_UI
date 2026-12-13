@@ -16,25 +16,31 @@ export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
         type="button"
         onClick={() => onChange("fr")}
         aria-pressed={language === "fr"}
-        className={`whitespace-nowrap rounded px-3 py-1.5 transition-[background-color,color,box-shadow] duration-150 ease-out ${
+        className={`whitespace-nowrap rounded px-3 py-2 sm:py-1.5 transition-[background-color,color,box-shadow] duration-150 ease-out ${
           language === "fr"
             ? "bg-[var(--accent)] text-white shadow-[var(--shadow-xs)]"
             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         }`}
       >
-        Français
+        <span className="sm:hidden" aria-hidden="true">
+          FR
+        </span>
+        <span className="sr-only sm:not-sr-only">Français</span>
       </button>
       <button
         type="button"
         onClick={() => onChange("en")}
         aria-pressed={language === "en"}
-        className={`whitespace-nowrap rounded px-3 py-1.5 transition-[background-color,color,box-shadow] duration-150 ease-out ${
+        className={`whitespace-nowrap rounded px-3 py-2 sm:py-1.5 transition-[background-color,color,box-shadow] duration-150 ease-out ${
           language === "en"
             ? "bg-[var(--accent)] text-white shadow-[var(--shadow-xs)]"
             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         }`}
       >
-        English
+        <span className="sm:hidden" aria-hidden="true">
+          EN
+        </span>
+        <span className="sr-only sm:not-sr-only">English</span>
       </button>
     </div>
   );

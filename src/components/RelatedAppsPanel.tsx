@@ -68,7 +68,10 @@ export function RelatedAppsPanel(props: RelatedAppsPanelProps) {
               )
             )}
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[var(--text-primary)]">
+              <div
+                translate="no"
+                className="text-xs font-semibold text-[var(--text-primary)]"
+              >
                 {item.title}
               </div>
               <div className="text-[0.72rem] text-[var(--text-muted)]">

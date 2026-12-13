@@ -39,8 +39,10 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
     thinking: "Réflexion en cours…",
     retrieval: "Recherche dans les sources…",
     writing: "Rédaction de la réponse…",
-    responseEmpty: "Aucune réponse n’a été produite. Précisez votre demande et réessayez.",
-    responseFailed: "La réponse n’a pas pu aboutir. Réessayez ou modifiez votre question.",
+    responseEmpty:
+      "Aucune réponse n’a été produite. Précisez votre demande et réessayez.",
+    responseFailed:
+      "La réponse n’a pas pu aboutir. Réessayez ou modifiez votre question.",
     interrupted:
       "La réponse a été interrompue. Vous pouvez réessayer ou modifier votre question.",
     networkError:
@@ -67,8 +69,10 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
     retrieval: "Checking sources…",
     writing: "Writing the response…",
     responseEmpty: "No response was produced. Add more details and try again.",
-    responseFailed: "The response could not finish. Retry or edit your question.",
-    interrupted: "The response was interrupted. You can retry or edit your question.",
+    responseFailed:
+      "The response could not finish. Retry or edit your question.",
+    interrupted:
+      "The response was interrupted. You can retry or edit your question.",
     networkError: "Connection to the server was interrupted. Try again.",
     starterPrompt: "Choose an example to edit before sending.",
     relatedApps: "Other Acadian chat apps",
@@ -91,6 +95,15 @@ export function buildTranscriptLabels(
     writing: common.writing,
     copy: common.copy,
     copied: common.copied,
+    copyFailed:
+      language === "fr"
+        ? "Copie impossible. Sélectionnez le texte et copiez-le manuellement."
+        : "Copy failed. Select the text and copy it manually.",
+    completed: language === "fr" ? "Réponse disponible." : "Response ready.",
+    replaceAnswer:
+      language === "fr"
+        ? "Remplacer cette réponse par une nouvelle réponse ?"
+        : "Replace this answer with a new one?",
     retry: common.retry,
     revise: common.revise,
     jumpToLatest: common.jumpToLatest,

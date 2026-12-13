@@ -26,7 +26,7 @@ export function CollapsibleCard({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-[background-color] duration-150 ease-out hover:bg-[var(--bg-subtle)]/60"
+        className="focus-visible:-outline-offset-2 flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-[background-color] duration-150 ease-out hover:bg-[var(--bg-subtle)]/60"
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 text-[var(--accent)]">{icon}</span>

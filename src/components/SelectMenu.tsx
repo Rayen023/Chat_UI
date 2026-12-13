@@ -42,7 +42,7 @@ export function SelectMenu<T extends string | number | null>({
   ariaLabel,
   title,
   searchable = false,
-  searchPlaceholder = "Filter...",
+  searchPlaceholder = "Filter…",
   emptyLabel = "No results",
 }: SelectMenuProps<T>) {
   const [open, setOpen] = useState(false);
@@ -106,7 +106,7 @@ export function SelectMenu<T extends string | number | null>({
     const selectedIdx = filteredOptions.findIndex((opt) => opt.value === value);
     setActiveIndex(selectedIdx >= 0 ? selectedIdx : 0);
 
-    if (searchable) {
+    if (searchable && window.matchMedia("(pointer: fine)").matches) {
       requestAnimationFrame(() => searchRef.current?.focus());
     }
 
@@ -149,6 +149,15 @@ export function SelectMenu<T extends string | number | null>({
     [onChange],
   );
 
+  const activeId =
+    open && filteredOptions[activeIndex]
+      ? `${listboxId}-${activeIndex}`
+      : undefined;
+  const positioned = coords !== null;
+  useLayoutEffect(() => {
+    if (activeId && positioned)
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId, positioned]);
   const handleKeyDown = (event: KeyboardEvent) => {
     if (!open) {
       if (
@@ -163,7 +172,10 @@ export function SelectMenu<T extends string | number | null>({
       return;
     }
 
-    if (event.key === "Escape") {
+    if (event.key === "Tab") {
+      setOpen(false);
+      setQuery("");
+    } else if (event.key === "Escape") {
       event.preventDefault();
       closeMenu();
     } else if (event.key === "ArrowDown") {
@@ -195,7 +207,8 @@ export function SelectMenu<T extends string | number | null>({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={activeId}
         aria-label={ariaLabel}
         title={title}
         onClick={() => {
@@ -236,6 +249,12 @@ export function SelectMenu<T extends string | number | null>({
                   <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     ref={searchRef}
+                    name="filter"
+                    autoComplete="off"
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-controls={listboxId}
+                    aria-activedescendant={activeId}
                     type="text"
                     value={query}
                     onChange={(e) => {
@@ -244,7 +263,7 @@ export function SelectMenu<T extends string | number | null>({
                     }}
                     placeholder={searchPlaceholder}
                     aria-label={searchPlaceholder}
-                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 pr-2.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 pr-2.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -269,6 +288,7 @@ export function SelectMenu<T extends string | number | null>({
                     <li
                       key={String(option.value)}
                       role="option"
+                      id={`${listboxId}-${index}`}
                       aria-selected={isSelected}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => selectOption(option)}
@@ -280,7 +300,9 @@ export function SelectMenu<T extends string | number | null>({
                             : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                       }`}
                     >
-                      <span className="tabular-nums truncate">{option.label}</span>
+                      <span className="tabular-nums truncate">
+                        {option.label}
+                      </span>
                       {isSelected && (
                         <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
                       )}
@@ -290,7 +312,7 @@ export function SelectMenu<T extends string | number | null>({
               )}
             </ul>
           </div>,
-          document.body,
+          triggerRef.current?.closest("dialog") ?? document.body,
         )}
     </>
   );

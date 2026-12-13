@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import type { ChatErrorCode, ChatMessage, ChatPhase } from "../events";
-import { MarkdownContent } from "./MarkdownContent";
+
+type MarkdownRenderer = typeof import("./MarkdownContent").MarkdownContent;
 
 export interface TranscriptLabels {
   thinking: string;
@@ -21,6 +22,9 @@ export interface TranscriptLabels {
   verification?: string;
   copy: string;
   copied: string;
+  copyFailed?: string;
+  completed?: string;
+  replaceAnswer?: string;
   retry: string;
   revise?: string;
   contact?: string;
@@ -47,7 +51,10 @@ interface TranscriptProps {
   renderFeedbackAction?: (lastPair: ChatMessage[]) => ReactNode;
 }
 
-function getErrorText(code: ChatErrorCode | undefined, labels: TranscriptLabels): string {
+function getErrorText(
+  code: ChatErrorCode | undefined,
+  labels: TranscriptLabels,
+): string {
   switch (code) {
     case "response_empty":
       return labels.responseEmpty;
@@ -60,7 +67,10 @@ function getErrorText(code: ChatErrorCode | undefined, labels: TranscriptLabels)
   }
 }
 
-function getPhaseLabel(phase: ChatPhase | "idle", labels: TranscriptLabels): string {
+function getPhaseLabel(
+  phase: ChatPhase | "idle",
+  labels: TranscriptLabels,
+): string {
   switch (phase) {
     case "retrieval":
       return labels.retrieval;
@@ -75,6 +85,7 @@ const ACTION_BTN_CLASS =
   "inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-[0.96]";
 
 interface MessageRowProps {
+  Markdown: MarkdownRenderer | null;
   message: ChatMessage;
   isLast: boolean;
   phase: ChatPhase | "idle";
@@ -91,6 +102,7 @@ interface MessageRowProps {
 }
 
 const MessageRow = memo(function MessageRow({
+  Markdown,
   message,
   isLast,
   phase,
@@ -105,24 +117,28 @@ const MessageRow = memo(function MessageRow({
   extras,
   feedbackAction,
 }: MessageRowProps) {
+  const [copyFailed, setCopyFailed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     if (!message.content) return;
     try {
+      setCopyFailed(false);
       await navigator.clipboard.writeText(message.content);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API may be unavailable in restricted contexts.
+      setCopyFailed(true);
     }
   };
 
   if (message.role === "user") {
     return (
-      <div className="chat-fade-in flex justify-end gap-3">
+      <div className="chat-fade-in flex justify-end gap-2 sm:gap-3">
         <div className="max-w-[min(82%,60ch)] rounded-md bg-[var(--bg-user)] px-4 py-3 text-[0.95rem] leading-relaxed text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-          <p className="whitespace-pre-wrap text-pretty">{message.content}</p>
+          <p className="whitespace-pre-wrap wrap-anywhere text-pretty">
+            {message.content}
+          </p>
         </div>
         {userAvatarSrc ? (
           <img
@@ -142,7 +158,7 @@ const MessageRow = memo(function MessageRow({
   }
 
   return (
-    <div className="chat-fade-in flex items-start gap-3">
+    <div className="chat-fade-in flex items-start gap-2 sm:gap-3">
       {assistantAvatarSrc ? (
         <img
           src={assistantAvatarSrc}
@@ -163,19 +179,29 @@ const MessageRow = memo(function MessageRow({
       <div className="min-w-0 flex-1 space-y-2.5">
         {message.pending && (
           <div className="inline-flex items-center gap-2 rounded border border-[var(--accent-border)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-xs)]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
+            <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin text-[var(--accent)]" />
             <span>{getPhaseLabel(phase, labels)}</span>
           </div>
         )}
 
         {(message.content.trim().length > 0 || extras) && (
-          <div className="rounded-md bg-[var(--bg-surface)] px-5 py-4 shadow-[var(--shadow-sm)] ring-1 ring-[var(--border-subtle)]/70">
+          <div className="rounded-md bg-[var(--bg-surface)] p-3 sm:px-5 sm:py-4 shadow-[var(--shadow-sm)] ring-1 ring-[var(--border-subtle)]/70">
             {message.content.trim().length > 0 && (
               <div className="max-w-[68ch]">
-                <MarkdownContent content={message.content} />
+                {Markdown ? (
+                  <Markdown content={message.content} />
+                ) : (
+                  <p className="whitespace-pre-wrap wrap-anywhere text-[0.95rem] text-[var(--text-primary)]">
+                    {message.content}
+                  </p>
+                )}
               </div>
             )}
-            {extras && <div className={message.content.trim() ? "mt-4" : ""}>{extras}</div>}
+            {extras && (
+              <div className={message.content.trim() ? "mt-4" : ""}>
+                {extras}
+              </div>
+            )}
             {!message.pending && !message.error && labels.verification && (
               <p className="mt-3.5 max-w-[68ch] border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
                 {labels.verification}
@@ -184,13 +210,22 @@ const MessageRow = memo(function MessageRow({
           </div>
         )}
 
-        {message.error && (
+        <span role="status" className={copyFailed ? "text-xs" : "sr-only"}>
+          {copyFailed
+            ? (labels.copyFailed ?? "Copy failed")
+            : copied
+              ? labels.copied
+              : ""}
+        </span>
+        {(message.error || message.retryError) && (
           <div
             role="alert"
             className="flex max-w-[68ch] items-start gap-2.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-sm text-[var(--warning-text)]"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{getErrorText(message.errorCode, labels)}</span>
+            <span>
+              {getErrorText(message.retryError ?? message.errorCode, labels)}
+            </span>
           </div>
         )}
 
@@ -213,7 +248,13 @@ const MessageRow = memo(function MessageRow({
 
             <button
               type="button"
-              onClick={onRetry}
+              onClick={() => {
+                if (
+                  message.error ||
+                  window.confirm(labels.replaceAnswer ?? "Replace this answer?")
+                )
+                  onRetry();
+              }}
               className={ACTION_BTN_CLASS}
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -271,6 +312,24 @@ export function Transcript({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [nearBottom, setNearBottom] = useState(true);
 
+  const [Markdown, setMarkdown] = useState<MarkdownRenderer | null>(null);
+  const hasMessages = messages.length > 0;
+
+  // Load while the first answer is pending. Keep plain text usable if the chunk fails.
+  useEffect(() => {
+    if (!hasMessages || Markdown) return;
+    let active = true;
+    import("./MarkdownContent").then(
+      ({ MarkdownContent }) => {
+        if (active) setMarkdown(() => MarkdownContent);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [hasMessages, Markdown]);
+
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -282,12 +341,17 @@ export function Transcript({
     const el = scrollRef.current;
     if (!el || !nearBottom) return;
     el.scrollTop = el.scrollHeight;
-  }, [messages, phase, nearBottom]);
+  }, [messages, phase, nearBottom, Markdown]);
 
   const scrollToLatest = () => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
     setNearBottom(true);
   };
 
@@ -296,18 +360,31 @@ export function Transcript({
   const lastPair = messages.slice(-2);
 
   return (
-    <main className="relative min-h-0 flex-1">
+    <main id="chat-main" tabIndex={-1} className="relative min-h-0 flex-1">
+      <h1 className="sr-only">{assistantName}</h1>
+      <div className="sr-only" role="status" aria-atomic="true">
+        {isStreaming
+          ? getPhaseLabel(phase, labels)
+          : lastMessage?.role === "assistant" &&
+              !lastMessage.error &&
+              !lastMessage.retryError
+            ? labels.completed
+            : ""}
+      </div>
       <div
         ref={scrollRef}
         onScroll={handleScroll}
         className="h-full overflow-y-auto px-4 py-6 sm:px-6"
       >
-        <div className={`mx-auto flex flex-col gap-5 ${containerClassName}`}>
+        <div
+          className={`chat-history mx-auto flex flex-col gap-6 sm:gap-8 ${containerClassName}`}
+        >
           {messages.map((message, index) => {
             const isLast = index === messages.length - 1;
             return (
               <MessageRow
                 key={message.id}
+                Markdown={Markdown}
                 message={message}
                 isLast={isLast}
                 phase={isLast ? phase : "idle"}
@@ -319,9 +396,13 @@ export function Transcript({
                 onRetry={onRetry}
                 onRevise={onRevise}
                 onContact={onContact}
-                extras={renderMessageExtras ? renderMessageExtras(message) : undefined}
+                extras={
+                  renderMessageExtras ? renderMessageExtras(message) : undefined
+                }
                 feedbackAction={
-                  isLast && renderFeedbackAction ? renderFeedbackAction(lastPair) : undefined
+                  isLast && renderFeedbackAction
+                    ? renderFeedbackAction(lastPair)
+                    : undefined
                 }
               />
             );

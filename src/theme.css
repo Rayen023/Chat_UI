@@ -78,6 +78,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.chat-action {
+  display: grid;
+}
+
+.chat-action > svg {
+  grid-area: 1 / 1;
+  transition: opacity 100ms ease-out, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chat-action[data-streaming="true"] > :first-child {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.chat-action[data-streaming="false"] > :last-child {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
 .chat-fade-in {
   animation: chat-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -94,6 +113,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .chat-action > svg {
+    transform: none !important;
+  }
   .chat-fade-in {
     animation: none;
   }
@@ -179,7 +201,7 @@
 .chat-markdown table {
   width: 100%;
   border-collapse: collapse;
-  margin: 0.75rem 0;
+  word-break: normal;
   font-size: 0.9rem;
 }
 
@@ -193,4 +215,60 @@
 .chat-markdown th {
   background-color: var(--bg-subtle);
   font-weight: 600;
+}
+
+.chat-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.chat-dialog::backdrop { background: transparent; }
+
+@media (pointer: fine) {
+  html { overscroll-behavior: none; }
+}
+
+button, a, input, select, textarea, [role="option"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: var(--accent-soft);
+}
+
+.chat-markdown table { font-variant-numeric: tabular-nums; }
+
+@supports (content-visibility: auto) {
+  .chat-history > :not(:last-child) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 120px;
+  }
+}
+
+.chat-input {
+  display: grid;
+  max-height: min(11rem, 25dvh);
+  grid-template-rows: minmax(0, auto);
+}
+
+.chat-input textarea,
+.chat-input > span {
+  grid-area: 1 / 1;
+  max-height: min(11rem, 25dvh);
+  overflow-wrap: anywhere;
+}
+
+.chat-input > span {
+  visibility: hidden;
+  overflow: hidden;
+  white-space: pre-wrap;
+  padding: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (width >= 40rem) {
+  .chat-input > span { padding-inline: 0.75rem; }
 }

@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { COMMON_UI_COPY } from "../copy";
 import type { Language } from "./LanguageToggle";
 
@@ -20,15 +20,29 @@ export function ComposerNoticeBar({
   contactLabel,
   onOpenContact,
 }: ComposerNoticeBarProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dismiss = () => {
+    setPrivacyOpen(false);
+    trigger.current?.focus();
+  };
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const common = COMMON_UI_COPY[language];
 
   return (
-    <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+    <div
+      onKeyDown={(event) => {
+        if (privacyOpen && event.key === "Escape") {
+          event.preventDefault();
+          dismiss();
+        }
+      }}
+      className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]"
+    >
       <span>{disclaimer ?? common.aiDisclaimer}</span>
 
       <button
         type="button"
+        ref={trigger}
         onClick={() => setPrivacyOpen((prev) => !prev)}
         aria-expanded={privacyOpen}
         className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-medium text-[var(--text-secondary)] underline underline-offset-2 transition-[color,background-color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
@@ -47,7 +61,7 @@ export function ComposerNoticeBar({
               <button
                 type="button"
                 onClick={() => {
-                  setPrivacyOpen(false);
+                  dismiss();
                   onOpenContact();
                 }}
                 className="font-medium text-[var(--accent)] hover:underline"
@@ -59,7 +73,7 @@ export function ComposerNoticeBar({
             )}
             <button
               type="button"
-              onClick={() => setPrivacyOpen(false)}
+              onClick={dismiss}
               className="rounded px-2 py-1 text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
               {common.close}

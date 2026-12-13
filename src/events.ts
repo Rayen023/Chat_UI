@@ -1,10 +1,7 @@
 export type ChatPhase = "thinking" | "retrieval" | "writing";
 
 export type ChatErrorCode =
-  | "response_empty"
-  | "response_failed"
-  | "interrupted"
-  | "network_error";
+  "response_empty" | "response_failed" | "interrupted" | "network_error";
 
 export interface GalleryItem {
   url: string;
@@ -76,6 +73,7 @@ export interface ChatMessage {
   pending?: boolean;
   error?: boolean;
   errorCode?: ChatErrorCode;
+  retryError?: ChatErrorCode;
   interrupted?: boolean;
   gallery?: GalleryItem[];
   charts?: Record<string, unknown>[];
@@ -104,14 +102,21 @@ function isGalleryItem(value: unknown): value is GalleryItem {
   return typeof value.url === "string" && typeof value.title === "string";
 }
 
-export function parseChatEvent(eventType: string, rawData: string): ChatEvent | null {
+export function parseChatEvent(
+  eventType: string,
+  rawData: string,
+): ChatEvent | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawData);
   } catch {
     return null;
   }
-  if (!isObject(parsed) || typeof parsed.turn_id !== "string" || !parsed.turn_id) {
+  if (
+    !isObject(parsed) ||
+    typeof parsed.turn_id !== "string" ||
+    !parsed.turn_id
+  ) {
     return null;
   }
 
@@ -169,7 +174,10 @@ export function parseChatEvent(eventType: string, rawData: string): ChatEvent | 
         },
       };
     case "message.end":
-      if (typeof parsed.conversation_id !== "string" || typeof parsed.text !== "string") {
+      if (
+        typeof parsed.conversation_id !== "string" ||
+        typeof parsed.text !== "string"
+      ) {
         return null;
       }
       return {

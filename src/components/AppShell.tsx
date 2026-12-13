@@ -1,5 +1,13 @@
+import { COMMON_UI_COPY } from "../copy";
+import { showDialog } from "./showDialog";
 import { Menu, X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface AppShellProps {
   brandTitle: string;
@@ -37,6 +45,16 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const french = openMenuLabel === COMMON_UI_COPY.fr.openMenu;
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [mobileOpen]);
   const [width, setWidth] = useState<number>(DEFAULT_WIDTH);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; startWidth: number } | null>(null);
@@ -108,18 +126,23 @@ export function AppShell({
   };
 
   const renderSidebarBody = (closeMobile: () => void) => (
-    <div className="flex h-full flex-col justify-between gap-5 overflow-x-hidden overflow-y-auto p-4">
+    <div className="flex h-full flex-col justify-between gap-5 overflow-x-hidden overflow-y-auto overscroll-contain p-4">
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex min-w-0 items-center gap-2.5">
             {logoSrc && (
               <img
                 src={logoSrc}
+                width={32}
+                height={32}
                 alt=""
                 className="h-8 w-8 shrink-0 object-contain"
               />
             )}
-            <span className="truncate text-base font-bold tracking-tight text-[var(--text-primary)]">
+            <span
+              translate="no"
+              className="truncate text-base font-bold tracking-tight text-[var(--text-primary)]"
+            >
               {brandTitle}
             </span>
           </div>
@@ -127,7 +150,7 @@ export function AppShell({
             type="button"
             onClick={closeMobile}
             aria-label={closeMenuLabel}
-            className="inline-flex h-9 w-9 items-center justify-center rounded text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition-[background-color,color] duration-150 ease-out hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -146,6 +169,12 @@ export function AppShell({
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg-page)]">
+      <a
+        href="#chat-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-3"
+      >
+        {french ? "Aller au contenu" : "Skip to main content"}
+      </a>
       <aside
         style={{ width }}
         className="relative hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-subtle)] lg:block"
@@ -154,7 +183,7 @@ export function AppShell({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Sidebar width"
+          aria-label={french ? "Largeur du panneau latéral" : "Sidebar width"}
           aria-valuenow={width}
           aria-valuemin={MIN_WIDTH}
           aria-valuemax={MAX_WIDTH}
@@ -172,7 +201,7 @@ export function AppShell({
           }`}
         >
           <span
-            className={`h-10 w-1 rounded-full transition-[background-color,height] duration-150 ease-out ${
+            className={`h-10 w-1 rounded-full transition-colors duration-150 ease-out ${
               isDragging
                 ? "h-16 bg-[var(--accent)]"
                 : "bg-transparent group-hover:bg-[var(--accent-border)] group-focus-visible:bg-[var(--accent)]"
@@ -182,8 +211,11 @@ export function AppShell({
       </aside>
 
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 flex lg:hidden"
+        <dialog
+          ref={showDialog}
+          onCancel={() => setMobileOpen(false)}
+          aria-label={brandTitle}
+          className="chat-dialog fixed inset-0 flex bg-transparent lg:hidden"
           role="dialog"
           aria-modal="true"
         >
@@ -194,12 +226,12 @@ export function AppShell({
           <aside className="relative z-10 h-full w-80 max-w-[85vw] border-r border-[var(--border-subtle)] bg-[var(--bg-subtle)] shadow-[var(--shadow-md)]">
             {renderSidebarBody(() => setMobileOpen(false))}
           </aside>
-        </div>
+        </dialog>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2.5 backdrop-blur-xs sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+        <header className="flex flex-wrap [reading-flow:flex-visual] items-center justify-between gap-x-2 gap-y-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2.5 backdrop-blur-xs sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2.5 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -211,11 +243,16 @@ export function AppShell({
             {logoSrc && (
               <img
                 src={logoSrc}
+                width={32}
+                height={32}
                 alt=""
-                className="h-6 w-6 shrink-0 object-contain"
+                className="hidden h-6 w-6 shrink-0 object-contain sm:block"
               />
             )}
-            <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
+            <span
+              translate="no"
+              className="truncate text-sm font-semibold text-[var(--text-primary)]"
+            >
               {brandTitle}
             </span>
           </div>
@@ -236,7 +273,7 @@ export function AppShell({
         {children}
 
         {footer && (
-          <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-3 sm:px-6">
+          <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
             {footer}
           </footer>
         )}

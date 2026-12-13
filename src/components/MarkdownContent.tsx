@@ -29,6 +29,22 @@ export const MarkdownContent = memo(function MarkdownContent({
         remarkPlugins={[remarkGfm]}
         urlTransform={safeUrlTransform}
         components={{
+          img: ({ src, alt }) =>
+            src ? (
+              <img
+                src={src}
+                alt={alt ?? ""}
+                loading="lazy"
+                width={640}
+                height={360}
+                className="max-w-full h-auto object-contain"
+              />
+            ) : null,
+          table: ({ children }) => (
+            <div className="my-3 overflow-x-auto">
+              <table>{children}</table>
+            </div>
+          ),
           a: ({ href, children }) => (
             <a href={href} target="_blank" rel="noopener noreferrer">
               {children}

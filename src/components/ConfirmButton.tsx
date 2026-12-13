@@ -1,5 +1,5 @@
 import { SquarePen } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Language } from "./LanguageToggle";
 
 export interface NewChatCopy {
@@ -41,13 +41,28 @@ export function ConfirmButton({
   disabled = false,
   onConfirm,
 }: ConfirmButtonProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dismiss = () => {
+    setConfirmOpen(false);
+    trigger.current?.focus();
+  };
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
-    <div className="space-y-2">
+    <div
+      onKeyDown={(event) => {
+        if (confirmOpen && event.key === "Escape") {
+          event.preventDefault();
+          dismiss();
+        }
+      }}
+      className="space-y-2"
+    >
       <button
         type="button"
         disabled={disabled}
+        ref={trigger}
+        aria-expanded={confirmOpen}
         onClick={() => setConfirmOpen((prev) => !prev)}
         className="flex w-full items-center justify-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] active:scale-[0.98] disabled:opacity-45"
       >
@@ -57,7 +72,9 @@ export function ConfirmButton({
 
       {confirmOpen && !disabled && (
         <div className="space-y-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-xs shadow-[var(--shadow-sm)]">
-          <p className="leading-relaxed text-[var(--text-secondary)]">{warning}</p>
+          <p className="leading-relaxed text-[var(--text-secondary)]">
+            {warning}
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -71,7 +88,7 @@ export function ConfirmButton({
             </button>
             <button
               type="button"
-              onClick={() => setConfirmOpen(false)}
+              onClick={dismiss}
               className="rounded border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-2 text-center text-xs font-medium text-[var(--text-secondary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--bg-subtle)] active:scale-[0.96]"
             >
               {cancelLabel}

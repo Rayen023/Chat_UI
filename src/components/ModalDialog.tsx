@@ -1,5 +1,6 @@
+import { showDialog } from "./showDialog";
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId } from "react";
+import { type ReactNode, useId } from "react";
 
 interface ModalDialogProps {
   open: boolean;
@@ -28,20 +29,13 @@ export function ModalDialog({
 }: ModalDialogProps) {
   const titleId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
   if (!open) return null;
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${backdropClassName}`}
+    <dialog
+      ref={showDialog}
+      onCancel={onClose}
+      className={`chat-dialog fixed inset-0 flex items-center justify-center p-4 ${backdropClassName}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -51,16 +45,16 @@ export function ModalDialog({
         className={`flex max-h-[92vh] w-full ${maxWidthClassName} flex-col overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
+        <div className="flex max-h-[40dvh] shrink-0 overflow-y-auto overscroll-contain items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="truncate text-base font-semibold text-[var(--text-primary)]"
+              className="text-balance wrap-anywhere text-base font-semibold text-[var(--text-primary)]"
             >
               {title}
             </h2>
             {subtitle && (
-              <p className="tabular-nums text-xs text-[var(--text-muted)]">
+              <p className="wrap-anywhere tabular-nums text-xs text-[var(--text-muted)]">
                 {subtitle}
               </p>
             )}
@@ -78,8 +72,12 @@ export function ModalDialog({
           </div>
         </div>
 
-        <div className={bodyClassName}>{children}</div>
+        <div
+          className={`min-h-0 overflow-y-auto overscroll-contain ${bodyClassName}`}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -1,7 +1,7 @@
-import avatarUser from "./assets/avataruser.png";
-import capitalHumainIcon from "./assets/capitalhumain.png";
-import chatAcadienIcon from "./assets/chatacadien.png";
-import patrimoineIcon from "./assets/patrimoine.png";
+import avatarUser from "./assets/icons/avataruser.png";
+import capitalHumainIcon from "./assets/icons/capitalhumain.png";
+import chatAcadienIcon from "./assets/icons/chatacadien.png";
+import patrimoineIcon from "./assets/icons/patrimoine.png";
 import type { Language } from "./components/LanguageToggle";
 import type { RelatedAppItem } from "./components/RelatedAppsPanel";
 
