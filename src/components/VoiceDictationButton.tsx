@@ -28,8 +28,9 @@ export function preloadVoiceAssets(basePath = "/vad/"): void {
 }
 
 interface VadInstance {
-  start: () => void;
-  pause: () => void;
+  start: () => Promise<void> | void;
+  pause: () => Promise<void> | void;
+  destroy?: () => Promise<void> | void;
 }
 
 export interface VoiceDictationButtonProps {
@@ -111,6 +112,7 @@ export function VoiceDictationButton({
   const vadRef = useRef<VadInstance | null>(null);
   const timerRef = useRef<number | null>(null);
   const pendingRef = useRef(0);
+  const unmountedRef = useRef(false);
   const onTranscriptRef = useRef(onTranscript);
   onTranscriptRef.current = onTranscript;
 
@@ -133,7 +135,7 @@ export function VoiceDictationButton({
   const stop = useCallback(() => {
     clearTimer();
     if (vadRef.current) {
-      vadRef.current.pause();
+      void vadRef.current.pause();
     }
     setIsListening(false);
     setIsSpeaking(false);
@@ -202,11 +204,22 @@ export function VoiceDictationButton({
   transcribeRef.current = transcribe;
 
   const start = useCallback(async () => {
+    if (document.hidden) return;
     setNotice(null);
     if (vadRef.current) {
-      vadRef.current.start();
-      setIsListening(true);
-      startLimitTimer();
+      try {
+        await vadRef.current.start();
+        if (unmountedRef.current || document.hidden) {
+          void vadRef.current.pause();
+          setIsListening(false);
+          setIsSpeaking(false);
+          return;
+        }
+        setIsListening(true);
+        startLimitTimer();
+      } catch {
+        setNotice(copy.voiceUnavailable);
+      }
       return;
     }
 
@@ -214,6 +227,7 @@ export function VoiceDictationButton({
     try {
       const { MicVAD } = await import("@ricky0123/vad-web");
       const instance = await MicVAD.new({
+        startOnLoad: false,
         onSpeechStart: () => {
           setIsSpeaking(true);
         },
@@ -232,8 +246,21 @@ export function VoiceDictationButton({
         redemptionMs: 900,
         preSpeechPadMs: 300,
       });
+      if (unmountedRef.current) {
+        void instance.destroy?.();
+        return;
+      }
       vadRef.current = instance;
-      instance.start();
+      if (document.hidden) {
+        return;
+      }
+      await instance.start();
+      if (unmountedRef.current || document.hidden) {
+        void instance.pause();
+        setIsListening(false);
+        setIsSpeaking(false);
+        return;
+      }
       setIsListening(true);
       startLimitTimer();
     } catch {
@@ -242,6 +269,20 @@ export function VoiceDictationButton({
       setIsLoading(false);
     }
   }, [copy.voiceUnavailable, startLimitTimer, vadAssetPath]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, [stop]);
 
   useEffect(() => {
     if (stopSignal > 0 && isListening) {
@@ -256,10 +297,13 @@ export function VoiceDictationButton({
   }, [disabled, isListening, stop]);
 
   useEffect(() => {
+    unmountedRef.current = false;
     return () => {
+      unmountedRef.current = true;
       clearTimer();
       if (vadRef.current) {
-        vadRef.current.pause();
+        void vadRef.current.destroy?.();
+        vadRef.current = null;
       }
     };
   }, [clearTimer]);
