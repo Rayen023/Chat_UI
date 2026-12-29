@@ -7,6 +7,26 @@ const MAX_VOICE_SECONDS = 60;
 const VAD_SAMPLE_RATE = 16000;
 const MAX_VOICE_SAMPLES = MAX_VOICE_SECONDS * VAD_SAMPLE_RATE;
 
+const VAD_PRELOAD_FILES = [
+  "silero_vad_legacy.onnx",
+  "vad.worklet.bundle.min.js",
+  "ort-wasm-simd-threaded.jsep.mjs",
+  "ort-wasm-simd-threaded.jsep.wasm",
+];
+
+let vadPreloadPromise: Promise<void> | null = null;
+
+export function preloadVoiceAssets(basePath = "/vad/"): void {
+  if (typeof window === "undefined" || vadPreloadPromise) return;
+  const prefix = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  vadPreloadPromise = Promise.all([
+    import("@ricky0123/vad-web").catch(() => {}),
+    ...VAD_PRELOAD_FILES.map((file) =>
+      fetch(`${prefix}${file}`, { cache: "force-cache" }).catch(() => {}),
+    ),
+  ]).then(() => undefined);
+}
+
 interface VadInstance {
   start: () => void;
   pause: () => void;
@@ -253,6 +273,8 @@ export function VoiceDictationButton({
   return (
     <button
       type="button"
+      onPointerEnter={() => preloadVoiceAssets(vadAssetPath)}
+      onFocus={() => preloadVoiceAssets(vadAssetPath)}
       onClick={() => {
         if (isListening) {
           stop();

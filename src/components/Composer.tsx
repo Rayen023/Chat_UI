@@ -2,7 +2,10 @@ import { ArrowUp, Square } from "lucide-react";
 import { type FormEvent, type KeyboardEvent, useRef, useState } from "react";
 import { COMMON_UI_COPY } from "../copy";
 import type { Language } from "./LanguageToggle";
-import { VoiceDictationButton } from "./VoiceDictationButton";
+import {
+  preloadVoiceAssets,
+  VoiceDictationButton,
+} from "./VoiceDictationButton";
 
 interface ComposerProps {
   value: string;
@@ -112,6 +115,9 @@ export function Composer({
             rows={1}
             value={value}
             onChange={(e) => onChange(e.target.value)}
+            onFocus={() => {
+              if (voiceEndpoint) preloadVoiceAssets();
+            }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             aria-label={placeholder}
