@@ -21,4 +21,8 @@ export {
 } from "./components/RelatedAppsPanel";
 export { SelectMenu, type SelectOption } from "./components/SelectMenu";
 export { Transcript, type TranscriptLabels } from "./components/Transcript";
+export {
+  VoiceDictationButton,
+  type VoiceDictationButtonProps,
+} from "./components/VoiceDictationButton";
 export { WelcomeView, type StarterItem } from "./components/WelcomeView";

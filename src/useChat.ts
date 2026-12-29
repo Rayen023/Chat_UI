@@ -97,6 +97,18 @@ export function useChat(options: UseChatOptions = {}) {
           signal: controller.signal,
         });
 
+        if (response.status === 429) {
+          finishedCleanly = true;
+          updateAssistant(assistantId, (msg) => ({
+            ...msg,
+            content: accumulated,
+            pending: false,
+            error: true,
+            errorCode: "rate_limited",
+          }));
+          return;
+        }
+
         if (!response.ok || !response.body) {
           throw new Error(`HTTP ${response.status}`);
         }

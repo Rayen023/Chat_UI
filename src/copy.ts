@@ -18,6 +18,17 @@ export interface CommonUiCopy {
   responseFailed: string;
   interrupted: string;
   networkError: string;
+  rateLimited: string;
+  voiceStart: string;
+  voiceStop: string;
+  voiceLoading: string;
+  voiceListening: string;
+  voiceTranscribing: string;
+  voiceMaxReached: string;
+  voiceRateLimited: string;
+  voiceTooLong: string;
+  voiceUnavailable: string;
+  voiceFailed: string;
   starterPrompt: string;
   relatedApps: string;
   aiDisclaimer: string;
@@ -47,6 +58,18 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
       "La réponse a été interrompue. Vous pouvez réessayer ou modifier votre question.",
     networkError:
       "La connexion au serveur a été interrompue. Réessayez dans un instant.",
+    rateLimited:
+      "Vous avez atteint la limite de messages pour le moment. Réessayez dans quelques minutes.",
+    voiceStart: "Dictée vocale",
+    voiceStop: "Arrêter l’écoute",
+    voiceLoading: "Chargement du micro…",
+    voiceListening: "Écoute en cours… faites une pause pour transcrire (60 s max)",
+    voiceTranscribing: "Transcription…",
+    voiceMaxReached: "Dictée arrêtée à la limite de 60 secondes.",
+    voiceRateLimited: "Limite vocale atteinte. Réessayez plus tard.",
+    voiceTooLong: "L’extrait audio dépasse 60 secondes.",
+    voiceUnavailable: "Microphone indisponible. Vérifiez les permissions du navigateur.",
+    voiceFailed: "La transcription vocale a échoué. Réessayez.",
     starterPrompt: "Choisissez un exemple à modifier avant l’envoi.",
     relatedApps: "Autres outils acadiens",
     aiDisclaimer:
@@ -74,6 +97,18 @@ export const COMMON_UI_COPY: Record<Language, CommonUiCopy> = {
     interrupted:
       "The response was interrupted. You can retry or edit your question.",
     networkError: "Connection to the server was interrupted. Try again.",
+    rateLimited:
+      "You have reached the message limit for now. Please try again in a few minutes.",
+    voiceStart: "Voice dictation",
+    voiceStop: "Stop listening",
+    voiceLoading: "Loading voice input…",
+    voiceListening: "Listening… pause to transcribe (60s max)",
+    voiceTranscribing: "Transcribing…",
+    voiceMaxReached: "Voice dictation stopped at the 60-second limit.",
+    voiceRateLimited: "Voice limit reached. Please try again later.",
+    voiceTooLong: "Audio clip exceeds 60 seconds.",
+    voiceUnavailable: "Microphone unavailable. Check browser permissions.",
+    voiceFailed: "Voice transcription failed. Please try again.",
     starterPrompt: "Choose an example to edit before sending.",
     relatedApps: "Other Acadian chat apps",
     aiDisclaimer:
@@ -111,6 +146,7 @@ export function buildTranscriptLabels(
     responseFailed: common.responseFailed,
     interrupted: common.interrupted,
     networkError: common.networkError,
+    rateLimited: common.rateLimited,
     ...overrides,
   };
 }

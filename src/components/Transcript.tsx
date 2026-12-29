@@ -33,6 +33,7 @@ export interface TranscriptLabels {
   responseFailed: string;
   interrupted: string;
   networkError: string;
+  rateLimited?: string;
 }
 
 interface TranscriptProps {
@@ -62,6 +63,8 @@ function getErrorText(
       return labels.interrupted;
     case "network_error":
       return labels.networkError;
+    case "rate_limited":
+      return labels.rateLimited ?? labels.responseFailed;
     default:
       return labels.responseFailed;
   }

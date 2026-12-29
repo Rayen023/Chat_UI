@@ -1,7 +1,11 @@
 export type ChatPhase = "thinking" | "retrieval" | "writing";
 
 export type ChatErrorCode =
-  "response_empty" | "response_failed" | "interrupted" | "network_error";
+  | "response_empty"
+  | "response_failed"
+  | "interrupted"
+  | "network_error"
+  | "rate_limited";
 
 export interface GalleryItem {
   url: string;
@@ -93,7 +97,8 @@ function isChatErrorCode(value: unknown): value is ChatErrorCode {
     value === "response_empty" ||
     value === "response_failed" ||
     value === "interrupted" ||
-    value === "network_error"
+    value === "network_error" ||
+    value === "rate_limited"
   );
 }
 
